@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Approximation linéaire & Fonction affine tangente — 1re Spécialité</title>
+
+  <!-- Google Fonts : Space Grotesk (titres), Plus Jakarta Sans (corps), JetBrains Mono (code & mesures) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CDN pour un rendu mathématique éditorial -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="initKaTeX()"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            cours: {
+              50: '#eff5fc',
+              100: '#dbe8f8',
+              500: '#1d5bbf',
+              600: '#14468c',
+              700: '#0f356b',
+            },
+            corail: {
+              50: '#fff1f2',
+              100: '#ffe4e6',
+              500: '#e11d48',
+              600: '#be123c',
+            },
+            emeraude: {
+              50: '#ecfdf5',
+              500: '#10b981',
+              600: '#059669',
+            },
+            violetMath: {
+              50: '#f5f3ff',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+            },
+            ink: {
+              925: '#0a101d',
+              900: '#0f172a',
+              850: '#152035',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ============================================================
+       DESIGN ÉDITORIAL MATHÉMATIQUE & ADAPTATION VIDÉOPROJECTEUR
+       ============================================================ */
+    :root {
+      --grid-color: rgba(20, 70, 140, 0.045);
+    }
+    .dark {
+      --grid-color: rgba(148, 163, 184, 0.065);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-image:
+        linear-gradient(to right, var(--grid-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-color) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Transitions entre diapositives */
+    .slide {
+      display: none;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .slide.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Effet de verre sobre */
+    .glass-bar {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    /* Curseurs personnalisés haute visibilité */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    .dark input[type="range"] {
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #14468c;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(20, 70, 140, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .dark input[type="range"]::-webkit-slider-thumb {
+      background: #60a5fa;
+      border-color: #0f172a;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Effet de mise en évidence SVG sur la Diapositive 4 */
+    .svg-group {
+      transition: opacity 0.35s ease, filter 0.35s ease;
+    }
+    .svg-dimmed {
+      opacity: 0.22;
+    }
+    .svg-glow {
+      opacity: 1;
+      filter: drop-shadow(0 0 6px rgba(124, 58, 237, 0.35));
+    }
+
+    /* Coloration syntaxique Python */
+    .py-kw  { color: #93c5fd; font-weight: 600; }
+    .py-fn  { color: #fcd34d; }
+    .py-str { color: #86efac; }
+    .py-num { color: #fda4af; }
+    .py-com { color: #94a3b8; font-style: italic; }
+
+    /* Ajustement KaTeX */
+    .katex { font-size: 1.04em; }
+    .katex-display { margin: 0.4em 0 !important; }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900 dark:bg-ink-925 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden selection:bg-cours-500/20 transition-colors duration-300">
+
+  <!-- ============================================================
+       EN-TÊTE FIXE & BARRE DE PROGRESSION
+       ============================================================ -->
+  <header class="sticky top-0 z-40 w-full bg-white/85 dark:bg-ink-900/85 glass-bar border-b border-slate-200/80 dark:border-slate-800/80">
+    <!-- Barre de progression multicolore -->
+    <div class="w-full h-1 bg-slate-200 dark:bg-slate-800">
+      <div id="progressBar" class="h-full bg-gradient-to-r from-cours-600 via-violetMath-600 to-emeraude-500 transition-all duration-300" style="width: 12.5%;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-3">
+      <!-- Identité de la séance -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-7 h-7 rounded-lg bg-cours-600 text-white font-display font-bold text-xs flex items-center justify-center shadow-sm shrink-0">
+          f'
+        </span>
+        <div class="truncate flex items-baseline gap-2">
+          <span class="font-display font-bold text-sm sm:text-base truncate">Approximation linéaire</span>
+          <span class="hidden md:inline text-slate-300 dark:text-slate-600">·</span>
+          <span id="headerSlideTitle" class="text-xs text-slate-500 dark:text-slate-400 truncate">1 / 8 — Couverture</span>
+        </div>
+      </div>
+
+      <!-- Actions : Thème & Plein écran -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="hidden lg:inline-flex items-center gap-1 text-[11px] font-mono text-slate-400 dark:text-slate-500 mr-2">
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">←</kbd>
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">→</kbd>
+          <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">Espace</kbd>
+        </span>
+
+        <button id="themeToggle" type="button" title="Basculer mode clair / sombre"
+          class="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <button id="fullscreenBtn" type="button" title="Mode plein écran"
+          class="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       CONTENEUR PRINCIPAL DES 8 DIAPOSITIVES
+       ============================================================ -->
+  <main class="flex-1 flex flex-col justify-center max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-5">
+
+    <!-- ==========================================================
+         DIAPOSITIVE 1 — COUVERTURE
+         ========================================================== -->
+    <section class="slide active relative flex-col justify-center w-full min-h-[calc(100vh-8.5rem)] rounded-3xl overflow-hidden bg-white/90 dark:bg-ink-900/90 border border-slate-200/90 dark:border-slate-800 shadow-xl p-6 sm:p-10 lg:p-12" data-title="Couverture">
+      <!-- Fond géométrique subtil animé (courbe & tangente) -->
+      <canvas id="coverBgCanvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-65 dark:opacity-50"></canvas>
+
+      <!-- Contenu au premier plan -->
+      <div class="relative z-10 max-w-4xl space-y-6">
+        <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-cours-50 dark:bg-cours-600/20 border border-cours-100 dark:border-cours-500/40 text-cours-600 dark:text-blue-300 text-xs sm:text-sm font-semibold tracking-wide">
+          <span class="w-2 h-2 rounded-full bg-cours-600 dark:bg-blue-400 animate-pulse"></span>
+          Première Spécialité Mathématiques · Chapitre 3 : Dérivation
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-slate-900 dark:text-white leading-[1.08]">
+          Approximation linéaire &amp;<br />
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-cours-600 via-violetMath-600 to-corail-500 dark:from-blue-400 dark:via-violet-400 dark:to-rose-400">
+            Fonction affine tangente
+          </span>
+        </h1>
+
+        <p class="text-base sm:text-xl text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
+          Comment battre une calculatrice de tête en remplaçant localement une courbe par sa tangente.
+        </p>
+
+        <!-- Formule centrale mise en valeur -->
+        <div class="inline-flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 px-6 py-4 rounded-2xl bg-white/95 dark:bg-ink-925/90 border-2 border-cours-600/25 dark:border-blue-400/30 shadow-lg backdrop-blur">
+          <div class="text-xl sm:text-2xl lg:text-3xl font-semibold text-cours-600 dark:text-blue-300">
+            $f(a+h) \approx f(a) + f'(a)\,h$
+          </div>
+          <span class="text-xs sm:text-sm font-medium px-3 py-1 rounded-full bg-violetMath-50 dark:bg-violet-950/60 text-violetMath-600 dark:text-violet-300 border border-violetMath-500/20 self-start sm:self-center">
+            pour $h$ proche de $0$
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <button onclick="goToSlide(1)" class="px-5 py-2.5 rounded-xl bg-cours-600 hover:bg-cours-700 text-white font-semibold shadow-md shadow-cours-600/25 transition-all flex items-center gap-2 text-sm sm:text-base">
+            Démarrer la séance
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+          </button>
+          <button onclick="goToSlide(4)" class="px-4 py-2.5 rounded-xl bg-white/90 dark:bg-slate-800/90 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 font-medium text-slate-700 dark:text-slate-200 transition-colors text-sm sm:text-base">
+            Accès direct au laboratoire
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         DIAPOSITIVE 2 — L'INTUITION VISUELLE : « LOCALEMENT, LA TERRE EST PLATE »
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full" data-title="L'intuition visuelle">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center w-full">
+        <!-- Colonne gauche : Explication éditoriale -->
+        <div class="lg:col-span-5 space-y-5">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-cours-600 dark:text-blue-400 font-semibold">Intuition géométrique</span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold mt-1 leading-tight">
+              « Localement, la Terre est plate »
+            </h2>
+          </div>
+
+          <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-sm sm:text-base">
+            La Terre est une sphère, mais pour tracer un terrain de sport ou bâtir une maison, on la considère comme parfaitement plane : sur quelques dizaines de mètres, la courbure est imperceptible.
+          </p>
+
+          <div class="rounded-2xl bg-cours-50/80 dark:bg-cours-600/15 border border-cours-100 dark:border-cours-500/30 p-4 space-y-2.5">
+            <p class="text-xs font-mono uppercase tracking-wider text-cours-600 dark:text-blue-300 font-semibold">
+              Fonction affine tangente (Cours)
+            </p>
+            <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+              Autour d'un point $A\big(a\,;\,f(a)\big)$, si l'on zoome sur une courbe lisse $\mathscr{C}_f$, elle se confond avec sa tangente $\mathscr{T}$, représentation graphique de :
+            </p>
+            <div class="py-2 px-3 rounded-xl bg-white dark:bg-ink-925 border border-cours-100 dark:border-slate-700 text-center font-semibold text-cours-600 dark:text-blue-300">
+              $x \longmapsto f(a) + f'(a)(x - a)$
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            <strong class="text-slate-800 dark:text-slate-200">L'idée clé :</strong> troquer une fonction compliquée contre une fonction affine élémentaire (additions et multiplications) au voisinage de $a$.
+          </p>
+        </div>
+
+        <!-- Colonne droite : Microscope interactif -->
+        <div class="lg:col-span-7 rounded-3xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 shadow-xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emeraude-500"></span>
+              <span class="font-display font-semibold text-sm sm:text-base">Microscope géométrique (arc de cercle &amp; tangente)</span>
+            </div>
+            <span id="microBadge" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-cours-50 dark:bg-blue-950 text-cours-600 dark:text-blue-300 border border-cours-100 dark:border-blue-800">
+              Zoom × 1.0
+            </span>
+          </div>
+
+          <!-- Canvas du microscope -->
+          <div class="relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden bg-slate-50 dark:bg-ink-925 border border-slate-200/80 dark:border-slate-800">
+            <canvas id="microCanvas" class="w-full h-full block"></canvas>
+            <!-- Badge écart maximal dans la fenêtre -->
+            <div class="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-ink-900/90 border border-slate-200 dark:border-slate-700 text-xs font-mono shadow-sm">
+              <span class="text-slate-500 dark:text-slate-400">Écart max visible : </span>
+              <span id="microDev" class="font-bold text-violetMath-600 dark:text-violet-400">13.4 %</span>
+            </div>
+          </div>
+
+          <!-- Contrôle Microscope -->
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-mono text-slate-500 shrink-0">×1</span>
+              <input id="microSlider" type="range" min="1" max="100" step="0.5" value="1" class="w-full" />
+              <span class="text-xs font-mono text-slate-500 shrink-0">×100</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex gap-1.5">
+                <button onclick="setMicroZoom(1)" class="px-3 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cours-100 dark:hover:bg-blue-950 transition-colors">Vue globale (×1)</button>
+                <button onclick="setMicroZoom(12)" class="px-3 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cours-100 dark:hover:bg-blue-950 transition-colors">Horizon (×12)</button>
+                <button onclick="setMicroZoom(60)" class="px-3 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cours-100 dark:hover:bg-blue-950 transition-colors">Microscope (×60)</button>
+              </div>
+              <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-cours-600 dark:bg-blue-400 inline-block"></span> Arc $\mathscr{C}_f$</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-corail-500 inline-block"></span> Tangente $\mathscr{T}$</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         DIAPOSITIVE 3 — LE DÉFI MENTAL (CALCULATRICE RANGÉE)
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full" data-title="Le défi mental">
+      <div class="max-w-5xl mx-auto w-full space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-corail-50 dark:bg-corail-500/15 text-corail-600 dark:text-rose-300 text-xs font-semibold uppercase tracking-wider border border-corail-100 dark:border-rose-800/50">
+              Calculatrice rangée · Activité d'accroche
+            </span>
+            <h2 class="font-display text-3xl sm:text-4xl font-bold mt-1.5">Le défi mental</h2>
+          </div>
+
+          <!-- Chronomètre interactif 60s -->
+          <div class="flex items-center gap-3 px-4 py-2.5 rounded-2xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-cours-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/>
+              </svg>
+              <span id="timerDisplay" class="font-mono text-2xl font-bold tabular-nums text-slate-900 dark:text-white">01:00</span>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="timerToggleBtn" onclick="toggleTimer()" class="px-3 py-1.5 rounded-lg bg-cours-600 hover:bg-cours-700 text-white text-xs font-semibold transition-colors">
+                Démarrer
+              </button>
+              <button onclick="resetTimer()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                Réinit.
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Barre visuelle du chronomètre -->
+        <div class="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+          <div id="timerBar" class="h-full bg-gradient-to-r from-emeraude-500 via-amber-500 to-corail-500 transition-all duration-300" style="width: 100%;"></div>
+        </div>
+
+        <!-- Carte centrale du défi -->
+        <div class="rounded-3xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8 text-center space-y-6">
+          <p class="text-lg sm:text-2xl text-slate-700 dark:text-slate-200 font-medium">
+            Sans calculatrice, donner une valeur approchée au millième près de :
+          </p>
+
+          <div class="inline-block px-10 py-5 rounded-2xl bg-cours-50/70 dark:bg-ink-925 border-2 border-cours-100 dark:border-slate-800">
+            <span class="text-4xl sm:text-6xl font-display font-bold text-cours-600 dark:text-blue-400">
+              $\sqrt{4{,}02}$
+            </span>
+          </div>
+
+          <!-- Boutons de révélation progressive -->
+          <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="revealChallenge(1)" class="px-5 py-2.5 rounded-xl bg-cours-600 hover:bg-cours-700 text-white font-semibold shadow-md shadow-cours-600/20 transition-all text-sm sm:text-base">
+              1. Révéler le calcul de tête
+            </button>
+            <button onclick="revealChallenge(2)" class="px-5 py-2.5 rounded-xl bg-emeraude-600 hover:bg-emerald-700 text-white font-semibold shadow-md shadow-emerald-600/20 transition-all text-sm sm:text-base">
+              2. Vérifier à la calculatrice
+            </button>
+            <button onclick="resetChallenge()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white text-sm font-medium transition-colors">
+              Masquer
+            </button>
+          </div>
+
+          <!-- Résultats révélés -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left pt-1">
+            <div id="challengeCard1" class="hidden rounded-2xl p-5 bg-cours-50/80 dark:bg-cours-600/15 border border-cours-100 dark:border-blue-800/60">
+              <p class="text-xs font-mono uppercase tracking-wider text-cours-600 dark:text-blue-300 font-semibold">Calcul de tête</p>
+              <p class="font-mono text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white mt-1">$2{,}005$</p>
+              <p class="text-sm text-slate-600 dark:text-slate-300 mt-1.5">Obtenu instantanément avec une simple multiplication par $0{,}25$.</p>
+            </div>
+
+            <div id="challengeCard2" class="hidden rounded-2xl p-5 bg-emeraude-50/90 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60">
+              <p class="text-xs font-mono uppercase tracking-wider text-emeraude-600 dark:text-emerald-400 font-semibold">Calculatrice</p>
+              <p class="font-mono text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-1">$2{,}0049937655\dots$</p>
+              <div class="mt-2 inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-lg bg-violetMath-600 text-white text-xs sm:text-sm font-medium">
+                <span>Erreur absolue $\approx 6{,}2 \times 10^{-6}$</span>
+                <span class="opacity-90">(inférieure au cent-millième !)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         DIAPOSITIVE 4 — LE TRUC GÉOMÉTRIQUE (MÉTHODE DU COURS EN 3 ÉTAPES)
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full" data-title="Le truc géométrique (3 étapes)">
+      <div class="w-full space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-emeraude-600 dark:text-emerald-400 font-semibold">Méthode du cours en 3 étapes</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">Le truc géométrique appliqué à $\sqrt{4{,}02}$</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="nextMethodStep()" class="px-3.5 py-2 rounded-xl bg-cours-600 hover:bg-cours-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+              Étape suivante
+            </button>
+            <button onclick="showAllMethodSteps()" class="px-3.5 py-2 rounded-xl bg-emeraude-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors">
+              Tout afficher
+            </button>
+            <button onclick="resetMethodSteps()" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              Réinit.
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Colonne gauche : les 3 étapes exactes du cours -->
+          <div class="lg:col-span-6 flex flex-col justify-between gap-3">
+            <!-- Étape 1 -->
+            <div id="mStepCard1" onclick="activateMethodStep(1)" class="cursor-pointer rounded-2xl p-4 bg-white dark:bg-ink-900 border-2 border-cours-600/30 dark:border-blue-500/40 shadow-sm hover:border-cours-600 transition-all">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-cours-600 text-white font-mono font-bold text-sm flex items-center justify-center shrink-0">1</span>
+                <div class="flex-1 space-y-1.5">
+                  <p class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                    Écrire sous la forme $f(a+h)$
+                  </p>
+                  <div id="mStepBody1" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    On choisit $f(x) = \sqrt{x}$, un point facile $a = 4$ et un petit pas $h = 0{,}02$, donc :
+                    <span class="font-semibold text-cours-600 dark:text-blue-300">$\sqrt{4{,}02} = f(4 + 0{,}02)$</span>.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Étape 2 -->
+            <div id="mStepCard2" onclick="activateMethodStep(2)" class="cursor-pointer rounded-2xl p-4 bg-white dark:bg-ink-900 border-2 border-slate-200 dark:border-slate-800 shadow-sm hover:border-corail-500 transition-all opacity-65">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-corail-500 text-white font-mono font-bold text-sm flex items-center justify-center shrink-0">2</span>
+                <div class="flex-1 space-y-1.5">
+                  <p class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                    Calculer $f(a)$ et $f'(a)$
+                  </p>
+                  <div id="mStepBody2" class="hidden text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    On a $f(4) = \sqrt{4} = 2$ et, comme $f'(x) = \dfrac{1}{2\sqrt{x}}$, le nombre dérivé vaut
+                    <span class="font-semibold text-corail-600 dark:text-rose-300">$f'(4) = \dfrac{1}{2\sqrt{4}} = 0{,}25$</span>
+                    (pente de la tangente $\mathscr{T}$ en $A$).
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Étape 3 -->
+            <div id="mStepCard3" onclick="activateMethodStep(3)" class="cursor-pointer rounded-2xl p-4 bg-white dark:bg-ink-900 border-2 border-slate-200 dark:border-slate-800 shadow-sm hover:border-violetMath-600 transition-all opacity-65">
+              <div class="flex items-start gap-3">
+                <span class="w-7 h-7 rounded-lg bg-violetMath-600 text-white font-mono font-bold text-sm flex items-center justify-center shrink-0">3</span>
+                <div class="flex-1 space-y-1.5">
+                  <p class="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                    Appliquer $f(a+h) \approx f(a) + f'(a)\,h$
+                  </p>
+                  <div id="mStepBody3" class="hidden text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-1.5">
+                    <p>On remplace l'ordonnée sur la courbe $\mathscr{C}_f$ par celle sur la tangente $\mathscr{T}$ :</p>
+                    <div class="px-3 py-2 rounded-xl bg-emeraude-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-center text-slate-900 dark:text-emerald-200 font-semibold overflow-x-auto">
+                      $\sqrt{4{,}02} = f(4 + 0{,}02) \approx f(4) + f'(4) \times 0{,}02 = 2 + 0{,}25 \times 0{,}02 = 2{,}005$
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Colonne droite : Figure vectorielle SVG fidèle au schéma TikZ du cours -->
+          <div class="lg:col-span-6 rounded-3xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 shadow-xl p-4 flex flex-col justify-between">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">Schéma géométrique synchronisé</span>
+              <span id="svgActiveLegend" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-cours-50 dark:bg-blue-950 text-cours-600 dark:text-blue-300">
+                Étape 1 : Repérage de a et a+h
+              </span>
+            </div>
+
+            <!-- SVG fidèle au schéma du cours : courbe f(x) = (x-2)^2/4 + 2, tangente en a=3, point a+h=5 -->
+            <div class="w-full flex-1 flex items-center justify-center rounded-2xl bg-slate-50/80 dark:bg-ink-925 border border-slate-200/70 dark:border-slate-800 p-2">
+              <svg id="courseFigureSvg" viewBox="0 0 540 360" class="w-full h-auto max-h-[340px]" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <!-- Flèches pour les axes -->
+                  <marker id="arrowAxis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" class="fill-slate-700 dark:fill-slate-300" />
+                  </marker>
+                  <!-- Flèches violettes pour la double flèche "erreur" -->
+                  <marker id="arrowPurpleEnd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed" />
+                  </marker>
+                  <marker id="arrowPurpleStart" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 10 1 L 0 5 L 10 9 z" fill="#7c3aed" />
+                  </marker>
+                </defs>
+
+                <!-- Axes (Origine en x=115, y=310 ; 1 unité x = 58px, 1 unité y = 46px) -->
+                <g class="stroke-slate-700 dark:stroke-slate-300" stroke-width="1.8">
+                  <line x1="90" y1="310" x2="510" y2="310" marker-end="url(#arrowAxis)" />
+                  <line x1="115" y1="335" x2="115" y2="22" marker-end="url(#arrowAxis)" />
+                </g>
+                <text x="502" y="330" class="fill-slate-700 dark:fill-slate-300 text-sm italic font-serif">x</text>
+                <text x="97" y="34" class="fill-slate-700 dark:fill-slate-300 text-sm italic font-serif">y</text>
+
+                <!-- GROUPE ÉTAPE 1 : Courbe Cf, point A, abscisses a et a+h, pas h -->
+                <g id="svgGroup1" class="svg-group">
+                  <!-- Courbe Cf : y = (x-2)^2/4 + 2 pour x de 0.3 à 6.2 -->
+                  <path d="M 132 185 Q 231 248 289 206.5 T 405 114.5 T 474 28"
+                        fill="none" stroke="#14468c" class="dark:stroke-blue-400" stroke-width="3" stroke-linecap="round" />
+                  <text x="438" y="45" fill="#14468c" class="dark:fill-blue-400 font-serif italic font-bold text-lg">𝒞f</text>
+
+                  <!-- Projections verticales x = a (289) et x = a+h (405) -->
+                  <line x1="289" y1="310" x2="289" y2="206.5" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5,4" />
+                  <line x1="405" y1="310" x2="405" y2="114.5" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5,4" />
+
+                  <!-- Accolade / Segment du pas h -->
+                  <line x1="289" y1="322" x2="405" y2="322" stroke="#14468c" class="dark:stroke-blue-400" stroke-width="1.6" />
+                  <text x="347" y="340" text-anchor="middle" fill="#14468c" class="dark:fill-blue-400 font-mono font-bold text-xs">+ h</text>
+
+                  <!-- Labels abscisses -->
+                  <text x="289" y="328" text-anchor="middle" class="fill-slate-800 dark:fill-slate-200 font-serif italic font-semibold text-sm">a</text>
+                  <text x="405" y="328" text-anchor="middle" class="fill-slate-800 dark:fill-slate-200 font-serif italic font-semibold text-sm">a+h</text>
+
+                  <!-- Point A(a; f(a)) -->
+                  <circle cx="289" cy="206.5" r="5" class="fill-slate-900 dark:fill-white" />
+                  <text x="275" y="196" class="fill-slate-900 dark:fill-white font-display font-bold text-sm">A</text>
+                </g>
+
+                <!-- GROUPE ÉTAPE 2 : f(a), tangente T, triangle de pente f'(a) -->
+                <g id="svgGroup2" class="svg-group">
+                  <!-- Projection horizontale f(a) -->
+                  <line x1="289" y1="206.5" x2="115" y2="206.5" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5,4" />
+                  <text x="107" y="211" text-anchor="end" class="fill-slate-800 dark:fill-slate-200 font-serif italic font-semibold text-sm">f(a)</text>
+
+                  <!-- Tangente T passant par A(289, 206.5) et P(405, 160.5) -->
+                  <line x1="150" y1="261.6" x2="495" y2="124.8" stroke="#e11d48" stroke-width="2.6" />
+                  <text x="488" y="146" fill="#e11d48" class="font-serif italic font-bold text-lg">𝒯</text>
+
+                  <!-- Triangle de pente en A : +h -> +f'(a)h -->
+                  <line x1="289" y1="206.5" x2="405" y2="206.5" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="3,3" />
+                  <line x1="405" y1="206.5" x2="405" y2="160.5" stroke="#e11d48" stroke-width="2" />
+                  <text x="352" y="220" text-anchor="middle" fill="#e11d48" class="font-mono text-[11px] font-semibold">pente f'(a)</text>
+                </g>
+
+                <!-- GROUPE ÉTAPE 3 : f(a+h), f(a)+f'(a)h et double flèche violette "erreur" -->
+                <g id="svgGroup3" class="svg-group">
+                  <!-- Projection horizontale f(a+h) -->
+                  <line x1="405" y1="114.5" x2="115" y2="114.5" stroke="#14468c" class="dark:stroke-blue-400" stroke-width="1.4" stroke-dasharray="5,4" />
+                  <text x="107" y="119" text-anchor="end" fill="#14468c" class="dark:fill-blue-400 font-serif italic font-semibold text-sm">f(a+h)</text>
+
+                  <!-- Projection horizontale f(a)+f'(a)h -->
+                  <line x1="405" y1="160.5" x2="115" y2="160.5" stroke="#e11d48" stroke-width="1.5" stroke-dasharray="5,4" />
+                  <text x="107" y="165" text-anchor="end" fill="#e11d48" class="font-serif italic font-semibold text-xs">f(a)+f'(a)h</text>
+
+                  <!-- Points sur la courbe et sur la tangente -->
+                  <circle cx="405" cy="114.5" r="5" fill="#14468c" class="dark:fill-blue-400" />
+                  <circle cx="405" cy="160.5" r="5" fill="#e11d48" />
+
+                  <!-- Double flèche verticale violette "erreur" -->
+                  <line x1="421" y1="117" x2="421" y2="158" stroke="#7c3aed" stroke-width="2.6"
+                        marker-start="url(#arrowPurpleStart)" marker-end="url(#arrowPurpleEnd)" />
+                  <rect x="430" y="126" width="56" height="22" rx="6" fill="#7c3aed" fill-opacity="0.14" stroke="#7c3aed" stroke-width="1" />
+                  <text x="458" y="141" text-anchor="middle" fill="#7c3aed" class="dark:fill-violet-300 font-sans font-bold text-xs">erreur</text>
+                </g>
+              </svg>
+            </div>
+
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 text-center">
+              Cliquez sur chaque étape à gauche pour isoler son rôle géométrique sur la figure.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         DIAPOSITIVE 5 — LABORATOIRE INTERACTIF : ZOOM SUR LA TANGENTE
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full" data-title="Laboratoire : Zoom sur la tangente">
+      <div class="w-full space-y-3.5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-cours-600 dark:text-blue-400 font-semibold">Exploration en direct</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold">Laboratoire : Zoom sur la tangente</h2>
+          </div>
+
+          <!-- Sélecteur des 4 fonctions (dont exemples du cours) -->
+          <div class="flex flex-wrap gap-1.5" id="labFnBar">
+            <button data-fn="sqrt" class="lab-fn-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-cours-600 text-white shadow-sm transition-colors">
+              $\sqrt{x}$ en $a=4$
+            </button>
+            <button data-fn="x2m7" class="lab-fn-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+              $x^2 - 7$ en $a=2$
+            </button>
+            <button data-fn="sq" class="lab-fn-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+              $x^2$ en $a=1$
+            </button>
+            <button data-fn="inv" class="lab-fn-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+              $\frac{1}{x}$ en $a=1$
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Grand Canvas Haute Résolution -->
+          <div class="lg:col-span-8 rounded-3xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 shadow-lg p-3 flex flex-col">
+            <div class="relative w-full h-72 sm:h-[370px] rounded-2xl overflow-hidden bg-slate-50 dark:bg-ink-925 border border-slate-200/80 dark:border-slate-800">
+              <canvas id="labCanvas" class="w-full h-full block"></canvas>
+            </div>
+            <div class="mt-2.5 px-1 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-cours-600 dark:bg-blue-400 inline-block"></span> Courbe $\mathscr{C}_f$</span>
+                <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-corail-500 inline-block"></span> Tangente $\mathscr{T}$</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-violetMath-600 inline-block"></span> Écart vertical (erreur)</span>
+              </div>
+              <span id="labFormulaDisplay" class="font-mono font-medium text-slate-700 dark:text-slate-300">f(4 + h) ≈ 2 + 0,25·h</span>
+            </div>
+          </div>
+
+          <!-- Contrôles + Indicateurs en direct -->
+          <div class="lg:col-span-4 flex flex-col gap-3.5">
+            <!-- Curseurs -->
+            <div class="rounded-2xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 space-y-3.5">
+              <!-- Pas h -->
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <label for="labHSlider" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pas $h$</label>
+                  <span id="labHVal" class="font-mono text-sm font-bold text-corail-600 dark:text-rose-400">+0.50</span>
+                </div>
+                <input id="labHSlider" type="range" min="-2" max="2" step="0.01" value="0.5" class="w-full" />
+                <div class="flex gap-1.5 mt-2">
+                  <button onclick="setLabH(0.5)" class="flex-1 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-corail-100 dark:hover:bg-rose-950 transition-colors">0.5</button>
+                  <button onclick="setLabH(0.1)" class="flex-1 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-corail-100 dark:hover:bg-rose-950 transition-colors">0.1</button>
+                  <button onclick="setLabH(0.02)" class="flex-1 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-corail-100 dark:hover:bg-rose-950 transition-colors">0.02</button>
+                  <button onclick="setLabH(-0.04)" class="flex-1 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-corail-100 dark:hover:bg-rose-950 transition-colors">-0.04</button>
+                </div>
+              </div>
+
+              <!-- Zoom -->
+              <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800">
+                <div class="flex justify-between items-center mb-1">
+                  <label for="labZoomSlider" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Zoom centré sur $A$</label>
+                  <span id="labZoomVal" class="font-mono text-sm font-bold text-cours-600 dark:text-blue-400">× 1</span>
+                </div>
+                <input id="labZoomSlider" type="range" min="1" max="50" step="0.5" value="1" class="w-full" />
+                <div class="flex gap-1.5 mt-2">
+                  <button onclick="setLabZoom(1)" class="flex-1 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cours-100 dark:hover:bg-blue-950 transition-colors">×1</button>
+                  <button onclick="setLabZoom(5)" class="flex-1 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cours-100 dark:hover:bg-blue-950 transition-colors">×5</button>
+                  <button onclick="setLabZoom(20)" class="flex-1 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cours-100 dark:hover:bg-blue-950 transition-colors">×20</button>
+                  <button onclick="setLabZoom(50)" class="flex-1 py-1 rounded-lg text-xs font-mono bg-slate-100 dark:bg-slate-800 hover:bg-cours-100 dark:hover:bg-blue-950 transition-colors">×50</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panneau d'indicateurs en direct -->
+            <div class="rounded-2xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 flex-1 flex flex-col justify-between space-y-2">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Indicateurs en direct</p>
+              <div class="space-y-2 font-mono text-xs sm:text-sm">
+                <div class="flex justify-between items-center px-3 py-2 rounded-xl bg-cours-50/70 dark:bg-blue-950/30">
+                  <span class="text-slate-600 dark:text-slate-300">Exact $f(a+h)$</span>
+                  <span id="labExact" class="font-bold text-cours-600 dark:text-blue-400">—</span>
+                </div>
+                <div class="flex justify-between items-center px-3 py-2 rounded-xl bg-corail-50/70 dark:bg-rose-950/30">
+                  <span class="text-slate-600 dark:text-slate-300">Approx $f(a)+f'(a)h$</span>
+                  <span id="labApprox" class="font-bold text-corail-600 dark:text-rose-400">—</span>
+                </div>
+                <div class="flex justify-between items-center px-3 py-2 rounded-xl bg-violetMath-50/90 dark:bg-violet-950/40 border border-violetMath-500/20">
+                  <span class="text-violetMath-600 dark:text-violet-300 font-semibold">Erreur absolue</span>
+                  <span id="labAbsErr" class="font-bold text-violetMath-600 dark:text-violet-300">—</span>
+                </div>
+                <div class="flex justify-between items-center px-3 py-2 rounded-xl bg-emeraude-50/90 dark:bg-emerald-950/30 border border-emerald-500/20">
+                  <span class="text-emeraude-600 dark:text-emerald-300 font-semibold">Erreur relative</span>
+                  <span id="labRelErr" class="font-bold text-emeraude-600 dark:text-emerald-300">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         DIAPOSITIVE 6 — À VOUS DE JOUER ! & APPROXIMATIONS USUELLES
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full" data-title="À vous de jouer & Formules usuelles">
+      <div class="w-full space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-emeraude-600 dark:text-emerald-400 font-semibold">Entraînement mental</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">À vous de jouer !</h2>
+          </div>
+          <button id="toggleAllCardsBtn" onclick="toggleAllTrainCards()" class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs sm:text-sm font-semibold hover:opacity-90 transition-opacity self-start sm:self-auto">
+            Tout révéler
+          </button>
+        </div>
+
+        <!-- 3 Cartes interactives cliquables -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Carte 1 -->
+          <div class="train-card rounded-2xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 shadow-md p-4 sm:p-5 flex flex-col justify-between gap-3" data-revealed="false">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-cours-50 dark:bg-blue-950 text-cours-600 dark:text-blue-300">Défi 1</span>
+                <span class="text-xs text-slate-400">Pas négatif</span>
+              </div>
+              <div class="py-3 rounded-xl bg-slate-50 dark:bg-ink-925 border border-slate-200/80 dark:border-slate-800 text-center text-3xl font-bold text-slate-900 dark:text-white">
+                $\sqrt{3{,}96}$
+              </div>
+              <!-- Correction en 3 étapes -->
+              <div class="card-solution hidden space-y-1.5 text-xs sm:text-sm bg-emeraude-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 rounded-xl p-3">
+                <p><strong class="text-cours-600 dark:text-blue-300">1.</strong> $f(x)=\sqrt{x}$, $a=4$, $h=-0{,}04$</p>
+                <p><strong class="text-corail-600 dark:text-rose-300">2.</strong> $f(4)=2$ et $f'(4)=0{,}25$</p>
+                <p><strong class="text-violetMath-600 dark:text-violet-300">3.</strong> $2 + 0{,}25 \times (-0{,}04) = \mathbf{1{,}99}$</p>
+                <p class="pt-1 border-t border-emerald-200/70 dark:border-emerald-800/50 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                  Exact $\approx 1{,}98997$ (err $\approx 2{,}5\times 10^{-5}$)
+                </p>
+              </div>
+            </div>
+            <button onclick="toggleSingleTrainCard(this)" class="w-full py-2 rounded-xl bg-cours-600 hover:bg-cours-700 text-white text-xs sm:text-sm font-semibold transition-colors">
+              Voir la correction (3 étapes)
+            </button>
+          </div>
+
+          <!-- Carte 2 -->
+          <div class="train-card rounded-2xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 shadow-md p-4 sm:p-5 flex flex-col justify-between gap-3" data-revealed="false">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-violetMath-50 dark:bg-violet-950 text-violetMath-600 dark:text-violet-300">Défi 2</span>
+                <span class="text-xs text-slate-400">Fonction carrée</span>
+              </div>
+              <div class="py-3 rounded-xl bg-slate-50 dark:bg-ink-925 border border-slate-200/80 dark:border-slate-800 text-center text-3xl font-bold text-slate-900 dark:text-white">
+                $1{,}03^2$
+              </div>
+              <div class="card-solution hidden space-y-1.5 text-xs sm:text-sm bg-emeraude-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 rounded-xl p-3">
+                <p><strong class="text-cours-600 dark:text-blue-300">1.</strong> $f(x)=x^2$, $a=1$, $h=0{,}03$</p>
+                <p><strong class="text-corail-600 dark:text-rose-300">2.</strong> $f(1)=1$ et $f'(1)=2$</p>
+                <p><strong class="text-violetMath-600 dark:text-violet-300">3.</strong> $1 + 2 \times 0{,}03 = \mathbf{1{,}06}$</p>
+                <p class="pt-1 border-t border-emerald-200/70 dark:border-emerald-800/50 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                  Exact $= 1{,}0609$ (err $= 9\times 10^{-4}$)
+                </p>
+              </div>
+            </div>
+            <button onclick="toggleSingleTrainCard(this)" class="w-full py-2 rounded-xl bg-cours-600 hover:bg-cours-700 text-white text-xs sm:text-sm font-semibold transition-colors">
+              Voir la correction (3 étapes)
+            </button>
+          </div>
+
+          <!-- Carte 3 -->
+          <div class="train-card rounded-2xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 shadow-md p-4 sm:p-5 flex flex-col justify-between gap-3" data-revealed="false">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-md bg-corail-50 dark:bg-rose-950 text-corail-600 dark:text-rose-300">Défi 3</span>
+                <span class="text-xs text-slate-400">Nouveau point $a$</span>
+              </div>
+              <div class="py-3 rounded-xl bg-slate-50 dark:bg-ink-925 border border-slate-200/80 dark:border-slate-800 text-center text-3xl font-bold text-slate-900 dark:text-white">
+                $\sqrt{9{,}06}$
+              </div>
+              <div class="card-solution hidden space-y-1.5 text-xs sm:text-sm bg-emeraude-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/60 rounded-xl p-3">
+                <p><strong class="text-cours-600 dark:text-blue-300">1.</strong> $f(x)=\sqrt{x}$, $a=9$, $h=0{,}06$</p>
+                <p><strong class="text-corail-600 dark:text-rose-300">2.</strong> $f(9)=3$ et $f'(9)=\dfrac{1}{6}$</p>
+                <p><strong class="text-violetMath-600 dark:text-violet-300">3.</strong> $3 + \dfrac{1}{6} \times 0{,}06 = \mathbf{3{,}01}$</p>
+                <p class="pt-1 border-t border-emerald-200/70 dark:border-emerald-800/50 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                  Exact $\approx 3{,}00998$ (err $\approx 1{,}7\times 10^{-5}$)
+                </p>
+              </div>
+            </div>
+            <button onclick="toggleSingleTrainCard(this)" class="w-full py-2 rounded-xl bg-cours-600 hover:bg-cours-700 text-white text-xs sm:text-sm font-semibold transition-colors">
+              Voir la correction (3 étapes)
+            </button>
+          </div>
+        </div>
+
+        <!-- Bandeau Approximations usuelles en a = 1 (issu du cours) -->
+        <div class="rounded-2xl bg-gradient-to-r from-cours-600 via-cours-700 to-violetMath-600 text-white p-4 sm:p-5 shadow-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+            <p class="font-display font-bold text-sm sm:text-base">
+              Approximations usuelles en $a = 1$ (pour $h$ proche de $0$)
+            </p>
+            <span class="text-xs text-blue-100 font-mono">À connaître par cœur · Cours §1.5</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+            <div class="rounded-xl bg-white/10 border border-white/20 px-4 py-2.5">
+              <div class="text-base sm:text-lg font-semibold">$(1+h)^2 \approx 1 + 2h$</div>
+              <div class="text-xs text-blue-100 mt-0.5">ex. $1{,}002^2 \approx 1{,}004$</div>
+            </div>
+            <div class="rounded-xl bg-white/10 border border-white/20 px-4 py-2.5">
+              <div class="text-base sm:text-lg font-semibold">$\dfrac{1}{1+h} \approx 1 - h$</div>
+              <div class="text-xs text-blue-100 mt-0.5">ex. $\frac{1}{1{,}03} \approx 0{,}97$</div>
+            </div>
+            <div class="rounded-xl bg-white/10 border border-white/20 px-4 py-2.5">
+              <div class="text-base sm:text-lg font-semibold">$\sqrt{1+h} \approx 1 + \dfrac{h}{2}$</div>
+              <div class="text-xs text-blue-100 mt-0.5">ex. $\sqrt{1{,}02} \approx 1{,}01$</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         DIAPOSITIVE 7 — QUAND LE MODÈLE DÉCROCHE & APPLICATIONS CONCRÈTES
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full" data-title="Localité & Applications">
+      <div class="w-full space-y-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-corail-600 dark:text-rose-400 font-semibold">Limites &amp; Usages réels</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">Quand le modèle décroche &amp; Applications concrètes</h2>
+        </div>
+
+        <!-- Encadré Alerte Localité + Mini-graphe interactif -->
+        <div class="rounded-3xl bg-white dark:bg-ink-900 border-2 border-corail-500/30 dark:border-rose-800/60 shadow-lg p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <div class="lg:col-span-6 space-y-2.5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-corail-50 dark:bg-rose-950/60 text-corail-600 dark:text-rose-300 text-xs font-bold uppercase tracking-wider">
+              ⚠ Attention à la localité !
+            </div>
+            <p class="text-sm sm:text-base text-slate-700 dark:text-slate-200 leading-relaxed">
+              Si l'on garde la tangente de $\sqrt{x}$ en $a = 4$ pour estimer $\sqrt{100}$ (pas géant $h = 96$) :
+            </p>
+            <div class="flex flex-wrap items-center gap-3 font-mono text-sm">
+              <span class="px-3 py-1.5 rounded-xl bg-corail-50 dark:bg-rose-950/50 text-corail-600 dark:text-rose-300 font-bold border border-corail-100 dark:border-rose-800/50">
+                Tangente : $2 + 0{,}25 \times 96 = 26$
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-cours-50 dark:bg-blue-950/50 text-cours-600 dark:text-blue-300 font-bold border border-cours-100 dark:border-blue-800/50">
+                Exact : $\sqrt{100} = 10$
+              </span>
+            </div>
+            <div class="pt-1">
+              <button id="decrochageToggleBtn" onclick="toggleDecrochageView()" class="px-3.5 py-1.5 rounded-xl bg-corail-500 hover:bg-corail-600 text-white text-xs font-semibold transition-colors">
+                Zoomer autour de a = 4 (comparer)
+              </button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="w-full h-44 sm:h-48 rounded-2xl overflow-hidden bg-slate-50 dark:bg-ink-925 border border-slate-200 dark:border-slate-800">
+              <canvas id="decrochageCanvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Cartes d'applications concrètes -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Économie -->
+          <div class="rounded-2xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-base text-emeraude-600 dark:text-emerald-400">Économie</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emeraude-50 dark:bg-emerald-950 text-emeraude-600 dark:text-emerald-300">Coût marginal</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Remarque du cours : avec $h=1$, le nombre dérivé $C'(q)$ mesure approximativement le coût de production d'une unité supplémentaire.
+              </p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-925 border border-slate-200/70 dark:border-slate-800 text-center text-sm font-semibold text-slate-900 dark:text-white">
+              $C(q+1) - C(q) \approx C'(q)$
+            </div>
+          </div>
+
+          <!-- Jeux vidéo & GPS -->
+          <div class="rounded-2xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-base text-cours-600 dark:text-blue-400">Jeux vidéo &amp; GPS</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cours-50 dark:bg-blue-950 text-cours-600 dark:text-blue-300">Méthode d'Euler</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                À chaque image ($\Delta t = \frac{1}{60}\text{ s}$), le moteur physique prédit la position suivante en avançant en ligne droite selon la vitesse instantanée $v(t) = x'(t)$.
+              </p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-925 border border-slate-200/70 dark:border-slate-800 text-center text-sm font-semibold text-slate-900 dark:text-white">
+              $x(t + \Delta t) \approx x(t) + v(t)\,\Delta t$
+            </div>
+          </div>
+
+          <!-- Physique -->
+          <div class="rounded-2xl bg-white dark:bg-ink-900 border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 space-y-2.5 flex flex-col justify-between">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="font-display font-bold text-base text-violetMath-600 dark:text-violet-400">Physique</span>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-violetMath-50 dark:bg-violet-950 text-violetMath-600 dark:text-violet-300">Pendule simple</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                Autour de $0$, la courbe de $\sin(\theta)$ a pour tangente $y = \theta$. Pour de petits angles (en radians), on linéarise l'équation du pendule pour la résoudre.
+              </p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-ink-925 border border-slate-200/70 dark:border-slate-800 text-center text-sm font-semibold text-slate-900 dark:text-white">
+              $\sin(\theta) \approx \theta$
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         DIAPOSITIVE 8 — PROLONGEMENT PYTHON INTERACTIF
+         ========================================================== -->
+    <section class="slide flex-col justify-center w-full" data-title="Prolongement Python">
+      <div class="w-full space-y-3.5">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-emeraude-600 dark:text-emerald-400 font-semibold">Algorithmique &amp; Python</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold mt-0.5">Prolongement Python interactif</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Colonne gauche : Code Python + Panneau dépliable Défi while -->
+          <div class="lg:col-span-6 flex flex-col gap-3">
+            <!-- Bloc de code principal -->
+            <div class="rounded-2xl bg-slate-900 text-slate-100 border border-slate-800 shadow-lg overflow-hidden">
+              <div class="px-4 py-2 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-corail-500"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-emeraude-500"></span>
+                  <span class="ml-1.5 text-xs font-mono text-slate-400">approx_racine.py</span>
+                </div>
+                <button id="copyPyBtn" onclick="copyPythonScript()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 transition-colors">
+                  Copier
+                </button>
+              </div>
+              <pre class="p-3.5 text-xs sm:text-[13px] font-mono leading-relaxed overflow-x-auto"><code><span class="py-kw">from</span> math <span class="py-kw">import</span> sqrt
+
+<span class="py-kw">def</span> <span class="py-fn">approx_racine_4</span>(h):
+    <span class="py-kw">return</span> <span class="py-num">2</span> + <span class="py-num">0.25</span> * h
+
+valeurs_h = [<span class="py-num">10</span>, <span class="py-num">1</span>, <span class="py-num">0.5</span>, <span class="py-num">0.1</span>, <span class="py-num">0.02</span>, <span class="py-num">0.001</span>, <span class="py-num">-0.04</span>]
+
+<span class="py-fn">print</span>(<span class="py-str">f"{'h':&gt;7} | {'Exacte':&gt;10} | {'Approx':&gt;10} | {'Erreur absolue':&gt;14}"</span>)
+<span class="py-kw">for</span> h <span class="py-kw">in</span> valeurs_h:
+    exacte = sqrt(<span class="py-num">4</span> + h)
+    approx = approx_racine_4(h)
+    erreur = abs(exacte - approx)
+    <span class="py-fn">print</span>(<span class="py-str">f"{h:&gt;7} | {exacte:&gt;10.6f} | {approx:&gt;10.6f} | {erreur:&gt;14.2e}"</span>)</code></pre>
+            </div>
+
+            <!-- Panneau dépliable Défi seuil_precision() -->
+            <details class="rounded-2xl bg-white dark:bg-ink-900 border border-violetMath-500/35 dark:border-violet-800/60 shadow-sm overflow-hidden group">
+              <summary class="cursor-pointer list-none px-4 py-3 flex items-center justify-between bg-violetMath-50/70 dark:bg-violet-950/30 font-display font-bold text-sm text-violetMath-600 dark:text-violet-300">
+                <span>Défi <code class="font-mono">seuil_precision()</code> — boucle <code class="font-mono">while</code> (erreur &lt; $10^{-6}$)</span>
+                <svg class="w-4 h-4 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+              </summary>
+              <div class="p-3.5 space-y-2.5 text-xs sm:text-sm">
+                <p class="text-slate-600 dark:text-slate-300">
+                  On part de <code class="font-mono text-cours-600 dark:text-blue-300">h = 1</code> et on divise <code class="font-mono">h</code> par $2$ tant que $| \sqrt{4+h} - (2+0{,}25h) | \geqslant 10^{-6}$.
+                </p>
+                <pre class="p-2.5 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs overflow-x-auto"><code><span class="py-kw">def</span> <span class="py-fn">seuil_precision</span>():
+    h = <span class="py-num">1.0</span>
+    <span class="py-kw">while</span> abs(sqrt(<span class="py-num">4</span> + h) - (<span class="py-num">2</span> + <span class="py-num">0.25</span> * h)) &gt;= <span class="py-num">1e-6</span>:
+        h = h / <span class="py-num">2</span>
+    <span class="py-kw">return</span> h</code></pre>
+                <button onclick="runWhileChallenge()" class="w-full py-2 rounded-xl bg-violetMath-600 hover:bg-violet-700 text-white text-xs font-semibold transition-colors">
+                  ▶ Exécuter seuil_precision() dans la console
+                </button>
+              </div>
+            </details>
+          </div>
+
+          <!-- Colonne droite : Console interactive + Test valeur personnalisée de h -->
+          <div class="lg:col-span-6 rounded-2xl bg-slate-950 text-slate-100 border border-slate-800 shadow-xl overflow-hidden flex flex-col">
+            <!-- Barre d'outils de la console -->
+            <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <button onclick="runPythonMain()" class="px-3.5 py-1.5 rounded-xl bg-emeraude-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors shadow-sm">
+                ▶ Exécuter le script
+              </button>
+
+              <!-- Champ pour tester n'importe quelle valeur de h -->
+              <form onsubmit="testCustomH(event)" class="flex items-center gap-1.5">
+                <label for="customHInput" class="text-xs font-mono text-slate-400">Tester h =</label>
+                <input id="customHInput" type="number" step="any" placeholder="0.005" value="0.005"
+                  class="w-24 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-mono text-white focus:border-blue-500 outline-none" />
+                <button type="submit" class="px-2.5 py-1 rounded-lg bg-cours-600 hover:bg-cours-500 text-white text-xs font-semibold transition-colors">
+                  Tester
+                </button>
+              </form>
+            </div>
+
+            <!-- Sortie console -->
+            <div id="pyConsole" class="p-4 font-mono text-xs sm:text-[13px] leading-relaxed text-emerald-300 overflow-y-auto flex-1 min-h-[260px] max-h-[370px] whitespace-pre">
+<span class="text-slate-500"># Cliquez sur « ▶ Exécuter le script » pour afficher le tableau comparatif,</span>
+<span class="text-slate-500"># ou entrez une valeur personnalisée de h ci-dessus.</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================
+       PIED DE PAGE : NAVIGATION & POINTS DE DIAPOSITIVES
+       ============================================================ -->
+  <footer class="sticky bottom-0 z-40 w-full bg-white/85 dark:bg-ink-900/85 glass-bar border-t border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-4">
+      <button id="prevBtn" onclick="prevSlide()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 disabled:opacity-35 transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
+        <span class="hidden sm:inline">Précédent</span>
+      </button>
+
+      <!-- Points de navigation rapide -->
+      <div id="slideDots" class="flex items-center gap-1.5 sm:gap-2"></div>
+
+      <button id="nextBtn" onclick="nextSlide()" class="px-3 py-1.5 rounded-xl bg-cours-600 hover:bg-cours-700 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 disabled:opacity-35 transition-colors">
+        <span class="hidden sm:inline">Suivant</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       SCRIPT GLOBAL : KATEX, NAVIGATION, SIMULATIONS & CONSOLE
+       ============================================================ -->
+  <script>
+    /* ------------------------------------------------------------
+       0. RENDU KATEX FIABLE SUR TOUTE LA PAGE
+       ------------------------------------------------------------ */
+    let katexDone = false;
+    function initKaTeX() {
+      if (katexDone || typeof renderMathInElement !== 'function') return;
+      renderMathInElement(document.body, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false }
+        ],
+        throwOnError: false
+      });
+      katexDone = true;
+    }
+
+    /* ------------------------------------------------------------
+       1. NAVIGATION ENTRE LES 8 DIAPOSITIVES
+       ------------------------------------------------------------ */
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let currentSlide = 0;
+
+    function buildSlideDots() {
+      const container = document.getElementById('slideDots');
+      container.innerHTML = '';
+      slides.forEach((s, i) => {
+        const btn = document.createElement('button');
+        btn.title = `${i + 1}. ${s.dataset.title}`;
+        btn.setAttribute('aria-label', `Diapositive ${i + 1} : ${s.dataset.title}`);
+        btn.onclick = () => goToSlide(i);
+        btn.className = 'h-2.5 rounded-full transition-all duration-300 ' +
+          (i === currentSlide
+            ? 'w-7 bg-cours-600 dark:bg-blue-400'
+            : 'w-2.5 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400');
+        container.appendChild(btn);
+      });
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[currentSlide].classList.remove('active');
+      currentSlide = index;
+      slides[currentSlide].classList.add('active');
+
+      const pct = ((currentSlide + 1) / slides.length) * 100;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+      document.getElementById('headerSlideTitle').textContent =
+        `${currentSlide + 1} / ${slides.length} — ${slides[currentSlide].dataset.title}`;
+
+      document.getElementById('prevBtn').disabled = currentSlide === 0;
+      document.getElementById('nextBtn').disabled = currentSlide === slides.length - 1;
+      buildSlideDots();
+
+      // Redessiner les canvas de la diapositive active après affichage
+      requestAnimationFrame(() => {
+        if (currentSlide === 0) drawCoverBg();
+        if (currentSlide === 1) drawMicroCanvas();
+        if (currentSlide === 4) drawLabCanvas();
+        if (currentSlide === 6) drawDecrochageCanvas();
+      });
+    }
+
+    function nextSlide() { goToSlide(currentSlide + 1); }
+    function prevSlide() { goToSlide(currentSlide - 1); }
+
+    // Clavier : Flèches, Espace, Origine/Fin
+    document.addEventListener('keydown', (e) => {
+      const tag = e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+      else if (e.key === ' ' && tag !== 'BUTTON' && tag !== 'SUMMARY') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
+      else if (e.key === 'End') { e.preventDefault(); goToSlide(slides.length - 1); }
+    });
+
+    // Navigation tactile (swipe horizontal)
+    let touchX0 = 0;
+    document.addEventListener('touchstart', (e) => { touchX0 = e.changedTouches[0].screenX; }, { passive: true });
+    document.addEventListener('touchend', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      const dx = e.changedTouches[0].screenX - touchX0;
+      if (Math.abs(dx) > 65) {
+        if (dx < 0) nextSlide();
+        else prevSlide();
+      }
+    }, { passive: true });
+
+    // Bascule mode clair / mode sombre
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      requestAnimationFrame(() => {
+        if (currentSlide === 0) drawCoverBg();
+        if (currentSlide === 1) drawMicroCanvas();
+        if (currentSlide === 4) drawLabCanvas();
+        if (currentSlide === 6) drawDecrochageCanvas();
+      });
+    });
+
+    // Mode plein écran
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    /* Helper DPI pour canvas net sur écrans Retina / vidéoprojecteurs */
+    function prepCanvas(canvas) {
+      if (!canvas) return null;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return null;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w: rect.width, h: rect.height };
+    }
+
+    /* ------------------------------------------------------------
+       2. DIAPOSITIVE 1 — FOND GÉOMÉTRIQUE ANIMÉ (COURBE & TANGENTE)
+       ------------------------------------------------------------ */
+    let coverT = 0;
+    function drawCoverBg() {
+      const prep = prepCanvas(document.getElementById('coverBgCanvas'));
+      if (!prep) return;
+      const { ctx, w, h } = prep;
+      const isDark = document.documentElement.classList.contains('dark');
+      ctx.clearRect(0, 0, w, h);
+
+      // Courbe douce y(x) = sin(x) + 0.35*x dans la partie droite/basse
+      const f = (x) => Math.sin(x * 1.1) * 0.65 + 0.18 * x;
+      const fp = (x) => Math.cos(x * 1.1) * 1.1 * 0.65 + 0.18;
+
+      const toPx = (x) => ((x + 2) / 7) * w;
+      const toPy = (y) => h * 0.68 - y * (h * 0.24);
+
+      // Courbe Cf
+      ctx.strokeStyle = isDark ? 'rgba(96, 165, 250, 0.35)' : 'rgba(20, 70, 140, 0.16)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let px = 0; px <= w; px += 3) {
+        const x = -2 + (px / w) * 7;
+        const py = toPy(f(x));
+        if (px === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Point de tangence glissant doucement
+      const a = 1.7 + Math.sin(coverT) * 1.5;
+      const fa = f(a), slope = fp(a);
+
+      // Tangente T
+      ctx.strokeStyle = isDark ? 'rgba(251, 113, 133, 0.45)' : 'rgba(225, 29, 72, 0.25)';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(toPx(a - 2.2), toPy(fa - slope * 2.2));
+      ctx.lineTo(toPx(a + 2.2), toPy(fa + slope * 2.2));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Point A glissant
+      ctx.fillStyle = isDark ? '#a78bfa' : '#7c3aed';
+      ctx.beginPath();
+      ctx.arc(toPx(a), toPy(fa), 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function loopCover() {
+      if (currentSlide === 0) {
+        coverT += 0.008;
+        drawCoverBg();
+      }
+      requestAnimationFrame(loopCover);
+    }
+
+    /* ------------------------------------------------------------
+       3. DIAPOSITIVE 2 — MICROSCOPE GÉOMÉTRIQUE (TERRE PLATE)
+       ------------------------------------------------------------ */
+    let microZoom = 1;
+    document.getElementById('microSlider').addEventListener('input', (e) => {
+      microZoom = parseFloat(e.target.value);
+      document.getElementById('microBadge').textContent = `Zoom × ${microZoom.toFixed(1)}`;
+      drawMicroCanvas();
+    });
+
+    function setMicroZoom(val) {
+      microZoom = val;
+      document.getElementById('microSlider').value = val;
+      document.getElementById('microBadge').textContent = `Zoom × ${val.toFixed(1)}`;
+      drawMicroCanvas();
+    }
+
+    function drawMicroCanvas() {
+      const prep = prepCanvas(document.getElementById('microCanvas'));
+      if (!prep) return;
+      const { ctx, w, h } = prep;
+      const isDark = document.documentElement.classList.contains('dark');
+      ctx.clearRect(0, 0, w, h);
+
+      // Arc supérieur d'un cercle de rayon R = 1 centré en (0, 0) : y = sqrt(1 - x²), tangente en A(0, 1) : y = 1
+      const halfSpanX = 0.85 / microZoom;
+      const halfSpanY = halfSpanX * (h / w);
+      const xMin = -halfSpanX, xMax = halfSpanX;
+      const yCenter = 1 - halfSpanY * 0.25;
+      const yMin = yCenter - halfSpanY, yMax = yCenter + halfSpanY;
+
+      const toPx = (x) => ((x - xMin) / (2 * halfSpanX)) * w;
+      const toPy = (y) => h - ((y - yMin) / (2 * halfSpanY)) * h;
+
+      // Réticule de microscope subtil
+      ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h);
+      ctx.moveTo(0, toPy(1)); ctx.lineTo(w, toPy(1));
+      ctx.stroke();
+
+      // Zone remplie sous l'arc ("Terre")
+      ctx.fillStyle = isDark ? 'rgba(30, 64, 175, 0.14)' : 'rgba(20, 70, 140, 0.08)';
+      ctx.beginPath();
+      let started = false;
+      for (let px = 0; px <= w; px += 2) {
+        const x = xMin + (px / w) * (2 * halfSpanX);
+        if (Math.abs(x) > 1) continue;
+        const py = toPy(Math.sqrt(1 - x * x));
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Courbe arc de cercle
+      ctx.strokeStyle = isDark ? '#60a5fa' : '#14468c';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      started = false;
+      for (let px = 0; px <= w; px += 1.5) {
+        const x = xMin + (px / w) * (2 * halfSpanX);
+        if (Math.abs(x) > 1) continue;
+        const py = toPy(Math.sqrt(1 - x * x));
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Tangente horizontale y = 1
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([8, 5]);
+      ctx.beginPath();
+      ctx.moveTo(0, toPy(1));
+      ctx.lineTo(w, toPy(1));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Point A(0, 1)
+      ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+      ctx.beginPath();
+      ctx.arc(toPx(0), toPy(1), 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Calcul de l'écart maximal visible (en % de la hauteur de fenêtre)
+      const edgeX = Math.min(0.999, halfSpanX * 0.85);
+      const dy = 1 - Math.sqrt(1 - edgeX * edgeX);
+      const relPct = (dy / (2 * halfSpanY)) * 100;
+      document.getElementById('microDev').textContent =
+        relPct < 0.1 ? `${relPct.toFixed(3)} % (confondus !)` : `${relPct.toFixed(1)} %`;
+    }
+
+    /* ------------------------------------------------------------
+       4. DIAPOSITIVE 3 — CHRONOMÈTRE 60s & RÉVÉLATION DU DÉFI
+       ------------------------------------------------------------ */
+    let timerSec = 60;
+    let timerInterval = null;
+
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+      const s = String(timerSec % 60).padStart(2, '0');
+      const disp = document.getElementById('timerDisplay');
+      disp.textContent = `${m}:${s}`;
+      disp.classList.toggle('text-corail-600', timerSec <= 10);
+      disp.classList.toggle('dark:text-rose-400', timerSec <= 10);
+      document.getElementById('timerBar').style.width = `${(timerSec / 60) * 100}%`;
+    }
+
+    function toggleTimer() {
+      const btn = document.getElementById('timerToggleBtn');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = 'Reprendre';
+      } else {
+        if (timerSec <= 0) timerSec = 60;
+        btn.textContent = 'Pause';
+        timerInterval = setInterval(() => {
+          timerSec--;
+          updateTimerUI();
+          if (timerSec <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = 'Terminé';
+          }
+        }, 1000);
+      }
+    }
+
+    function resetTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      timerSec = 60;
+      document.getElementById('timerToggleBtn').textContent = 'Démarrer';
+      updateTimerUI();
+    }
+
+    function revealChallenge(n) {
+      if (n >= 1) document.getElementById('challengeCard1').classList.remove('hidden');
+      if (n >= 2) document.getElementById('challengeCard2').classList.remove('hidden');
+    }
+    function resetChallenge() {
+      document.getElementById('challengeCard1').classList.add('hidden');
+      document.getElementById('challengeCard2').classList.add('hidden');
+    }
+
+    /* ------------------------------------------------------------
+       5. DIAPOSITIVE 4 — MÉTHODE EN 3 ÉTAPES & SYNCHRO SVG
+       ------------------------------------------------------------ */
+    let maxMethodStep = 1;
+    let focusedMethodStep = 1;
+
+    const METHOD_LEGENDS = {
+      1: 'Étape 1 : Repérage de a et a+h sur 𝒞f',
+      2: 'Étape 2 : Ordonnée f(a) et tangente 𝒯 de pente f\'(a)',
+      3: 'Étape 3 : Comparaison f(a+h) vs f(a)+f\'(a)h et erreur',
+      0: 'Vue complète des 3 étapes'
+    };
+
+    function updateMethodUI() {
+      for (let i = 1; i <= 3; i++) {
+        const card = document.getElementById(`mStepCard${i}`);
+        const body = document.getElementById(`mStepBody${i}`);
+        const revealed = i <= maxMethodStep;
+        body.classList.toggle('hidden', !revealed);
+        card.classList.toggle('opacity-65', !revealed);
+        card.classList.toggle('ring-2', focusedMethodStep === i);
+        card.classList.toggle('ring-cours-600/40', focusedMethodStep === i && i === 1);
+        card.classList.toggle('ring-corail-500/40', focusedMethodStep === i && i === 2);
+        card.classList.toggle('ring-violetMath-600/40', focusedMethodStep === i && i === 3);
+
+        const grp = document.getElementById(`svgGroup${i}`);
+        if (focusedMethodStep === 0) {
+          grp.classList.remove('svg-dimmed', 'svg-glow');
+        } else {
+          grp.classList.toggle('svg-dimmed', i > maxMethodStep);
+          grp.classList.toggle('svg-glow', i === focusedMethodStep);
+        }
+      }
+      document.getElementById('svgActiveLegend').textContent = METHOD_LEGENDS[focusedMethodStep];
+    }
+
+    function activateMethodStep(step) {
+      if (step > maxMethodStep) maxMethodStep = step;
+      focusedMethodStep = step;
+      updateMethodUI();
+    }
+
+    function nextMethodStep() {
+      if (maxMethodStep < 3) {
+        maxMethodStep++;
+        focusedMethodStep = maxMethodStep;
+      } else {
+        focusedMethodStep = 0;
+      }
+      updateMethodUI();
+    }
+
+    function showAllMethodSteps() {
+      maxMethodStep = 3;
+      focusedMethodStep = 0;
+      updateMethodUI();
+    }
+
+    function resetMethodSteps() {
+      maxMethodStep = 1;
+      focusedMethodStep = 1;
+      updateMethodUI();
+    }
+
+    /* ------------------------------------------------------------
+       6. DIAPOSITIVE 5 — LABORATOIRE INTERACTIF HAUTE RÉSOLUTION
+       ------------------------------------------------------------ */
+    const LAB_CONFIGS = {
+      sqrt: {
+        f: x => Math.sqrt(x),
+        a: 4, fa: 2, fpa: 0.25,
+        minX: 0,
+        spanX: 6, spanY: 3.4,
+        formula: 'f(4 + h) ≈ 2 + 0,25·h'
+      },
+      x2m7: {
+        f: x => x * x - 7,
+        a: 2, fa: -3, fpa: 4,
+        minX: -100,
+        spanX: 4.8, spanY: 11,
+        formula: 'f(2 + h) ≈ -3 + 4·h'
+      },
+      sq: {
+        f: x => x * x,
+        a: 1, fa: 1, fpa: 2,
+        minX: -100,
+        spanX: 4.8, spanY: 6.4,
+        formula: 'f(1 + h) ≈ 1 + 2·h'
+      },
+      inv: {
+        f: x => 1 / x,
+        a: 1, fa: 1, fpa: -1,
+        minX: 0.05,
+        spanX: 4.6, spanY: 4.6,
+        formula: 'f(1 + h) ≈ 1 - h'
+      }
+    };
+
+    let labFnKey = 'sqrt';
+    let labH = 0.5;
+    let labZoom = 1;
+
+    document.querySelectorAll('.lab-fn-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        labFnKey = btn.dataset.fn;
+        document.querySelectorAll('.lab-fn-btn').forEach(b => {
+          const isAct = b === btn;
+          b.className = 'lab-fn-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors ' +
+            (isAct
+              ? 'bg-cours-600 text-white shadow-sm'
+              : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700');
+        });
+        document.getElementById('labFormulaDisplay').textContent = LAB_CONFIGS[labFnKey].formula;
+        drawLabCanvas();
+      });
+    });
+
+    document.getElementById('labHSlider').addEventListener('input', (e) => {
+      labH = parseFloat(e.target.value);
+      document.getElementById('labHVal').textContent = (labH >= 0 ? '+' : '') + labH.toFixed(2);
+      drawLabCanvas();
+    });
+
+    document.getElementById('labZoomSlider').addEventListener('input', (e) => {
+      labZoom = parseFloat(e.target.value);
+      document.getElementById('labZoomVal').textContent = `× ${labZoom % 1 === 0 ? labZoom : labZoom.toFixed(1)}`;
+      drawLabCanvas();
+    });
+
+    function setLabH(v) {
+      labH = v;
+      document.getElementById('labHSlider').value = v;
+      document.getElementById('labHVal').textContent = (v >= 0 ? '+' : '') + v.toFixed(2);
+      drawLabCanvas();
+    }
+
+    function setLabZoom(v) {
+      labZoom = v;
+      document.getElementById('labZoomSlider').value = v;
+      document.getElementById('labZoomVal').textContent = `× ${v}`;
+      drawLabCanvas();
+    }
+
+    function niceStep(span, targetTicks) {
+      const raw = span / targetTicks;
+      const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const norm = raw / mag;
+      if (norm < 1.8) return mag;
+      if (norm < 4) return 2 * mag;
+      if (norm < 7.5) return 5 * mag;
+      return 10 * mag;
+    }
+
+    function drawLabCanvas() {
+      const prep = prepCanvas(document.getElementById('labCanvas'));
+      if (!prep) return;
+      const { ctx, w, h } = prep;
+      const isDark = document.documentElement.classList.contains('dark');
+      const cfg = LAB_CONFIGS[labFnKey];
+
+      const spanX = cfg.spanX / labZoom;
+      const spanY = cfg.spanY / labZoom;
+      const xMin = cfg.a - spanX / 2, xMax = cfg.a + spanX / 2;
+      const yMin = cfg.fa - spanY / 2, yMax = cfg.fa + spanY / 2;
+      const toPx = (x) => ((x - xMin) / spanX) * w;
+      const toPy = (y) => h - ((y - yMin) / spanY) * h;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Grille dynamique adaptative
+      const stepX = niceStep(spanX, 7);
+      const stepY = niceStep(spanY, 5);
+      ctx.strokeStyle = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.075)';
+      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.lineWidth = 1;
+
+      for (let gx = Math.ceil(xMin / stepX) * stepX; gx <= xMax; gx += stepX) {
+        const px = toPx(gx);
+        ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+        ctx.fillText(Number(gx.toFixed(3)), px + 3, h - 6);
+      }
+      for (let gy = Math.ceil(yMin / stepY) * stepY; gy <= yMax; gy += stepY) {
+        const py = toPy(gy);
+        ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+        ctx.fillText(Number(gy.toFixed(3)), 6, py - 4);
+      }
+
+      // Axes principaux
+      ctx.strokeStyle = isDark ? 'rgba(226,232,240,0.35)' : 'rgba(15,23,42,0.3)';
+      ctx.lineWidth = 1.6;
+      if (xMin <= 0 && xMax >= 0) {
+        ctx.beginPath(); ctx.moveTo(toPx(0), 0); ctx.lineTo(toPx(0), h); ctx.stroke();
+      }
+      if (yMin <= 0 && yMax >= 0) {
+        ctx.beginPath(); ctx.moveTo(0, toPy(0)); ctx.lineTo(w, toPy(0)); ctx.stroke();
+      }
+
+      // Courbe Cf
+      ctx.strokeStyle = isDark ? '#60a5fa' : '#14468c';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      let started = false;
+      for (let px = 0; px <= w; px += 1.5) {
+        const x = xMin + (px / w) * spanX;
+        if (x < cfg.minX) { started = false; continue; }
+        const y = cfg.f(x);
+        if (!isFinite(y)) { started = false; continue; }
+        const py = toPy(y);
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Tangente T
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([8, 5]);
+      ctx.beginPath();
+      ctx.moveTo(0, toPy(cfg.fa + cfg.fpa * (xMin - cfg.a)));
+      ctx.lineTo(w, toPy(cfg.fa + cfg.fpa * (xMax - cfg.a)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Point A(a, f(a))
+      const ax = toPx(cfg.a), ay = toPy(cfg.fa);
+      ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+      ctx.beginPath(); ctx.arc(ax, ay, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.font = 'bold 12px "Space Grotesk", sans-serif';
+      ctx.fillText(`A(${cfg.a} ; ${cfg.fa})`, ax + 8, ay - 8);
+
+      // Points M(a+h, f(a+h)) et P(a+h, f(a)+f'(a)h)
+      const xTarget = cfg.a + labH;
+      const yApprox = cfg.fa + cfg.fpa * labH;
+
+      if (xTarget >= cfg.minX) {
+        const yExact = cfg.f(xTarget);
+        const absErr = Math.abs(yExact - yApprox);
+        const relErr = yExact !== 0 ? (absErr / Math.abs(yExact)) * 100 : 0;
+
+        document.getElementById('labExact').textContent = yExact.toFixed(6);
+        document.getElementById('labApprox').textContent = yApprox.toFixed(6);
+        document.getElementById('labAbsErr').textContent =
+          absErr === 0 ? '0' : (absErr < 1e-4 ? absErr.toExponential(2) : absErr.toFixed(6));
+        document.getElementById('labRelErr').textContent =
+          relErr === 0 ? '0 %' : (relErr < 0.01 ? '< 0.01 %' : `${relErr.toFixed(2)} %`);
+
+        const pxT = toPx(xTarget);
+        const pyE = toPy(yExact);
+        const pyA = toPy(yApprox);
+
+        // Ligne verticale de repère en a+h
+        ctx.strokeStyle = isDark ? 'rgba(167,139,250,0.3)' : 'rgba(124,58,237,0.25)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(pxT, h); ctx.lineTo(pxT, Math.min(pyE, pyA)); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Segment vertical d'erreur (violet)
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(pxT, pyE); ctx.lineTo(pxT, pyA); ctx.stroke();
+
+        // Points M et P
+        ctx.fillStyle = isDark ? '#60a5fa' : '#14468c';
+        ctx.beginPath(); ctx.arc(pxT, pyE, 5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath(); ctx.arc(pxT, pyA, 5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        document.getElementById('labExact').textContent = 'Hors domaine';
+        document.getElementById('labApprox').textContent = yApprox.toFixed(4);
+        document.getElementById('labAbsErr').textContent = '—';
+        document.getElementById('labRelErr').textContent = '—';
+      }
+    }
+
+    /* ------------------------------------------------------------
+       7. DIAPOSITIVE 6 — CARTES D'ENTRAÎNEMENT INTERACTIVES
+       ------------------------------------------------------------ */
+    function setTrainCard(card, reveal) {
+      card.dataset.revealed = String(reveal);
+      card.querySelector('.card-solution').classList.toggle('hidden', !reveal);
+      card.querySelector('button').textContent = reveal ? 'Masquer la correction' : 'Voir la correction (3 étapes)';
+    }
+
+    function toggleSingleTrainCard(btn) {
+      const card = btn.closest('.train-card');
+      const isRev = card.dataset.revealed === 'true';
+      setTrainCard(card, !isRev);
+    }
+
+    let allCardsShown = false;
+    function toggleAllTrainCards() {
+      allCardsShown = !allCardsShown;
+      document.querySelectorAll('.train-card').forEach(c => setTrainCard(c, allCardsShown));
+      document.getElementById('toggleAllCardsBtn').textContent = allCardsShown ? 'Tout masquer' : 'Tout révéler';
+    }
+
+    /* ------------------------------------------------------------
+       8. DIAPOSITIVE 7 — MINI-GRAPHE DU DÉCROCHAGE (x = 100)
+       ------------------------------------------------------------ */
+    let decrochageWide = true;
+    function toggleDecrochageView() {
+      decrochageWide = !decrochageWide;
+      document.getElementById('decrochageToggleBtn').textContent = decrochageWide
+        ? 'Zoomer autour de a = 4 (comparer)'
+        : 'Voir le décrochage en x = 100';
+      drawDecrochageCanvas();
+    }
+
+    function drawDecrochageCanvas() {
+      const prep = prepCanvas(document.getElementById('decrochageCanvas'));
+      if (!prep) return;
+      const { ctx, w, h } = prep;
+      const isDark = document.documentElement.classList.contains('dark');
+      ctx.clearRect(0, 0, w, h);
+
+      const padL = 34, padR = 20, padT = 18, padB = 24;
+      const xMin = decrochageWide ? 0 : 2;
+      const xMax = decrochageWide ? 108 : 6.5;
+      const yMin = decrochageWide ? 0 : 1.2;
+      const yMax = decrochageWide ? 29 : 2.8;
+
+      const toPx = (x) => padL + ((x - xMin) / (xMax - xMin)) * (w - padL - padR);
+      const toPy = (y) => h - padB - ((y - yMin) / (yMax - yMin)) * (h - padT - padB);
+
+      // Axes
+      ctx.strokeStyle = isDark ? '#475569' : '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, h - padB); ctx.lineTo(w - padR, h - padB);
+      ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB);
+      ctx.stroke();
+
+      // Courbe sqrt(x)
+      ctx.strokeStyle = isDark ? '#60a5fa' : '#14468c';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let i = 0; i <= 160; i++) {
+        const x = xMin + (i / 160) * (xMax - xMin);
+        const px = toPx(x), py = toPy(Math.sqrt(x));
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Tangente y = 2 + 0.25*(x - 4)
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(toPx(xMin), toPy(2 + 0.25 * (xMin - 4)));
+      ctx.lineTo(toPx(xMax), toPy(2 + 0.25 * (xMax - 4)));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Point A(4, 2)
+      ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+      ctx.beginPath(); ctx.arc(toPx(4), toPy(2), 4, 0, Math.PI * 2); ctx.fill();
+
+      ctx.font = '11px "JetBrains Mono", monospace';
+      if (decrochageWide) {
+        // Flèche d'écart en x = 100
+        const px100 = toPx(100);
+        const pyC = toPy(10), pyT = toPy(26);
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(px100, pyC); ctx.lineTo(px100, pyT); ctx.stroke();
+
+        ctx.fillStyle = isDark ? '#60a5fa' : '#14468c';
+        ctx.beginPath(); ctx.arc(px100, pyC, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText('10', px100 - 20, pyC + 14);
+
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath(); ctx.arc(px100, pyT, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText('26', px100 - 20, pyT - 6);
+
+        ctx.fillStyle = '#7c3aed';
+        ctx.fillText('Écart = 16 !', px100 - 76, (pyC + pyT) / 2 + 4);
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.fillText('x = 100', px100 - 22, h - 8);
+        ctx.fillText('a=4', toPx(4) - 6, h - 8);
+      } else {
+        ctx.fillStyle = isDark ? '#34d399' : '#059669';
+        ctx.fillText('Autour de a = 4 : courbe et tangente presque confondues !', padL + 10, padT + 14);
+        ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
+        ctx.fillText('a = 4', toPx(4) - 14, h - 8);
+      }
+    }
+
+    /* ------------------------------------------------------------
+       9. DIAPOSITIVE 8 — CONSOLE PYTHON INTERACTIVE
+       ------------------------------------------------------------ */
+    const PYTHON_SOURCE = `from math import sqrt
+
+def approx_racine_4(h):
+    return 2 + 0.25 * h
+
+valeurs_h = [10, 1, 0.5, 0.1, 0.02, 0.001, -0.04]
+
+print(f"{'h':>7} | {'Exacte':>10} | {'Approx':>10} | {'Erreur absolue':>14}")
+for h in valeurs_h:
+    exacte = sqrt(4 + h)
+    approx = approx_racine_4(h)
+    erreur = abs(exacte - approx)
+    print(f"{h:>7} | {exacte:>10.6f} | {approx:>10.6f} | {erreur:>14.2e}")`;
+
+    function copyPythonScript() {
+      const ta = document.createElement('textarea');
+      ta.value = PYTHON_SOURCE;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      const btn = document.getElementById('copyPyBtn');
+      btn.textContent = 'Copié ✓';
+      setTimeout(() => { btn.textContent = 'Copier'; }, 1600);
+    }
+
+    let pyTimers = [];
+    function clearPyTimers() {
+      pyTimers.forEach(t => clearTimeout(t));
+      pyTimers = [];
+    }
+
+    function formatRow(h) {
+      const exacte = Math.sqrt(4 + h);
+      const approx = 2 + 0.25 * h;
+      const erreur = Math.abs(exacte - approx);
+      return `${String(h).padStart(7)} | ${exacte.toFixed(6).padStart(10)} | ${approx.toFixed(6).padStart(10)} | ${erreur.toExponential(2).padStart(14)}`;
+    }
+
+    function runPythonMain() {
+      clearPyTimers();
+      const out = document.getElementById('pyConsole');
+      out.textContent =
+        `>>> python3 approx_racine.py\n` +
+        `${'h'.padStart(7)} | ${'Exacte'.padStart(10)} | ${'Approx'.padStart(10)} | ${'Erreur absolue'.padStart(14)}\n` +
+        `${'-'.repeat(50)}\n`;
+
+      const vals = [10, 1, 0.5, 0.1, 0.02, 0.001, -0.04];
+      vals.forEach((h, idx) => {
+        const t = setTimeout(() => {
+          out.textContent += formatRow(h) + '\n';
+          out.scrollTop = out.scrollHeight;
+        }, (idx + 1) * 110);
+        pyTimers.push(t);
+      });
+    }
+
+    function testCustomH(e) {
+      e.preventDefault();
+      clearPyTimers();
+      const raw = document.getElementById('customHInput').value;
+      const h = parseFloat(raw);
+      const out = document.getElementById('pyConsole');
+
+      if (isNaN(h)) {
+        out.textContent = `>>> Erreur : veuillez entrer un nombre valide pour h.\n`;
+        return;
+      }
+      if (4 + h < 0) {
+        out.textContent = `>>> ValueError: math domain error (4 + h = ${(4 + h).toFixed(4)} < 0, racine carrée impossible !)\n`;
+        return;
+      }
+      const exacte = Math.sqrt(4 + h);
+      const approx = 2 + 0.25 * h;
+      const err = Math.abs(exacte - approx);
+      out.textContent =
+        `>>> Test personnalisé pour h = ${h}\n` +
+        `    sqrt(4 + ${h}) exacte = ${exacte.toFixed(8)}\n` +
+        `    approx_racine_4(${h}) = ${approx.toFixed(8)}\n` +
+        `    Erreur absolue        = ${err.toExponential(3)}\n`;
+    }
+
+    function runWhileChallenge() {
+      clearPyTimers();
+      const out = document.getElementById('pyConsole');
+      out.textContent = `>>> seuil_precision()  # erreur < 1e-6\n\n`;
+
+      let h = 1.0, step = 0;
+      const lines = [];
+      while (Math.abs(Math.sqrt(4 + h) - (2 + 0.25 * h)) >= 1e-6 && step < 40) {
+        const err = Math.abs(Math.sqrt(4 + h) - (2 + 0.25 * h));
+        lines.push(`itér. ${String(step).padStart(2)} | h = ${h.toFixed(7)} | err = ${err.toExponential(2)}`);
+        h /= 2;
+        step++;
+      }
+      const finalErr = Math.abs(Math.sqrt(4 + h) - (2 + 0.25 * h));
+      lines.push(`itér. ${String(step).padStart(2)} | h = ${h.toFixed(7)} | err = ${finalErr.toExponential(2)}  < 1e-6 ✓`);
+      lines.push(`\n=> Retour : h = ${h}  (soit 1 / ${Math.round(1 / h)})`);
+
+      lines.forEach((line, idx) => {
+        const t = setTimeout(() => {
+          out.textContent += line + '\n';
+          out.scrollTop = out.scrollHeight;
+        }, (idx + 1) * 95);
+        pyTimers.push(t);
+      });
+    }
+
+    /* ------------------------------------------------------------
+       10. INITIALISATION & REDIMENSIONNEMENT
+       ------------------------------------------------------------ */
+    window.addEventListener('resize', () => {
+      if (currentSlide === 0) drawCoverBg();
+      if (currentSlide === 1) drawMicroCanvas();
+      if (currentSlide === 4) drawLabCanvas();
+      if (currentSlide === 6) drawDecrochageCanvas();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initKaTeX();
+      updateMethodUI();
+      goToSlide(0);
+      loopCover();
+    });
+
+    window.addEventListener('load', () => {
+      initKaTeX();
+    });
+  </script>
+</body>
+</html>
